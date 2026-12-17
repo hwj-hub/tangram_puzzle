@@ -1138,7 +1138,14 @@ function decodeShape(str) {
     if (!isFinite(x) || !isFinite(y) || Math.abs(x) > 12 || Math.abs(y) > 12) return null;
     polys.push(polyOf({ t: PCS[i].t, r: +m[1], f: +m[2], x, y }));
   }
-  return polys;
+  /* 링크의 자리는 0.01 단위로 반올림돼 맞닿은 꼭짓점이 0.005 쯤 어긋난다 → 그림자에 머리카락 같은 틈이 보이므로
+     아주 가까운 꼭짓점은 먼저 나온 꼭짓점 하나로 모은다 */
+  const seen = [];
+  return polys.map(p => p.map(v => {
+    const q = seen.find(u => Math.abs(u[0] - v[0]) < .03 && Math.abs(u[1] - v[1]) < .03);
+    if (q) return [q[0], q[1]];
+    seen.push(v); return v;
+  }));
 }
 /* 조각이 겹치지 않았는지 — 넓이 16 이 거의 그대로 덮이는지 본다 */
 function overlapRatio(polys) {
